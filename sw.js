@@ -1,8 +1,8 @@
 // Path-independent service worker for GitHub Pages project subpaths.
 const BASE = self.registration.scope;
 const CACHE_PREFIX = "ph-report:" + BASE + ":";
-const MIS_ASSET = "mis-defaults.js"; // Set to the content-hashed SCV asset at build time.
-const CACHE_NAME = CACHE_PREFIX + "v23:" + MIS_ASSET;
+const MIS_ASSET = "mis-defaults.js"; // Set to the content-hashed MIS CSV asset at build time.
+const CACHE_NAME = CACHE_PREFIX + "v24:" + MIS_ASSET;
 const APP_SHELL = ["", "index.html", "report-store.js", MIS_ASSET, "manifest.json", "icons/icon-192.png", "icons/icon-512.png"]
   .map(path => new URL(path, BASE).href);
 

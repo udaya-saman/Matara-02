@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 
 function uploadYear(file) {
-  const timestamp = execFileSync('git', ['log', '-1', '--format=%cI', '--', 'SCV/' + file],
+  const timestamp = execFileSync('git', ['log', '-1', '--format=%cI', '--', 'MIS CSV/' + file],
     {cwd: root, encoding: 'utf8'}).trim();
   return Number(timestamp.slice(0, 4)) || new Date().getUTCFullYear();
 }
@@ -37,15 +37,15 @@ function readReports(directory, yearForFile = uploadYear) {
       revision:hash(bytes), data:report.data};
   }
   const missing = ReportStore.OUTLETS.filter(outlet => !reports[outlet]);
-  if (missing.length) throw new Error('Missing SCV reports for ' + missing.join(', '));
+  if (missing.length) throw new Error('Missing MIS CSV reports for ' + missing.join(', '));
   if (new Set(Object.values(reports).map(report => report.period)).size !== 1) {
-    throw new Error('The six SCV reports must cover the same month and year');
+    throw new Error('The six MIS CSV reports must cover the same month and year');
   }
   return reports;
 }
 
 function build() {
-  const reports = readReports(path.join(root, 'SCV'));
+  const reports = readReports(path.join(root, 'MIS CSV'));
   const site = path.join(root, '_site');
   const script = 'globalThis.PH_SCV_REPORTS = ' + JSON.stringify(reports) + ';\n';
   const asset = 'mis-' + hash(script).slice(0, 20) + '.js';

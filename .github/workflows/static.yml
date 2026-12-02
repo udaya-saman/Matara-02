@@ -36,9 +36,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Build app from the monthly SCV reports
-        run: node scripts/build-scv.js
-      - name: Verify app and SCV data
+      - name: Build app from the monthly MIS CSV reports
+        run: node scripts/build-mis-csv.js
+      - name: Verify app and MIS CSV data
         run: node --test
       - name: Setup Pages
         uses: actions/configure-pages@v5

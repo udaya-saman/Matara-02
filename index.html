@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pizza Hut Daily Report</title>
-<meta name="theme-color" content="#C92026">
+<meta name="theme-color" content="#191b20">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PH Report">
@@ -418,27 +418,27 @@
   /* Pop up messages */
   .toast {
     position: fixed !important;
-    top: 50% !important;
-    bottom: auto !important;
+    bottom: max(18px, env(safe-area-inset-bottom)) !important;
     left: 50% !important;
-    transform: translate(-50%, -50%) !important;
-    border-radius: 18px !important;
-    padding: 28px 56px !important;
+    transform: translateX(-50%) !important;
+    border-radius: 12px !important;
+    padding: 12px 18px !important;
+    pointer-events: none;
     box-shadow: 0 24px 60px rgba(0,0,0,0.25) !important;
-    animation: toastPopCenter 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+    animation: toastAppear 0.15s ease-out;
     width: max-content !important;
     max-width: 90% !important;
     border: none !important;
-    font-size: 18px !important;
+    font-size: 14px !important;
     font-weight: 700 !important;
     line-height: 1.4 !important;
     text-align: center !important;
     z-index: 99999 !important;
     display: none;
   }
-  @keyframes toastPopCenter {
-    from { opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
-    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  @keyframes toastAppear {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 
   /* PWA Banner Modernized */
@@ -542,10 +542,143 @@
  .header .title{font-size:16px;}.header-outlet{font-size:12px;padding:9px 10px;}}
 
 
-:root{color-scheme:dark;--bg:#17181b;--surface:#24262b;--card:#24262b;--border:#41434a;--border-soft:#34363c;--text:#fff;--text2:#e7e8eb;--muted:#bec1c8;--input-bg:#17181b;--modal-bg:#24262b;--accent:#e31837;--shadow:0 8px 24px #0003;--ring:#e3183740}
-.main{padding:16px 12px;max-width:760px}.card{padding:18px 14px;border:1px solid var(--border-soft);border-radius:18px}.input-group{min-width:0}.input-group label{font-size:13px;line-height:1.3;letter-spacing:0;text-transform:none;color:var(--text2)}input[type=text],input[type=password]{font-size:16px;min-height:48px;padding:12px}input[type=text]:focus,input[type=password]:focus{background:var(--input-bg)}input[readonly].num{background:#20392e!important;color:#83e5a8!important}.grid-2{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}.grp-band.today{background:#33343a;color:#ffffff;border-color:#ffffff}.grp-band.mtd{background:#20392e;color:#83e5a8;border-color:#52c68b}.grp-band.ytd{background:#393122;color:#f3c454;border-color:#f3c454}.input-group.g-today input[type=text]{border-left-color:#ffffff}.input-group.g-mtd input[type=text]{border-left-color:#52c68b}.input-group.g-ytd input[type=text]{border-left-color:#f3c454}.report-group{border:1px solid var(--border);border-radius:14px;padding:12px;margin:12px 0;background:#202125}.report-group summary{cursor:pointer;font-weight:750;font-size:16px;padding:8px 0;min-height:40px}.report-group[open] summary{margin-bottom:12px}.calc-box,.settings-dialog,.settings-dialog select,.settings-actions button,.settings-head button,.calendar-header button,.confirm-cancel,.btn-small,.advanced-tools #undoBackupImportBtn{background:var(--surface);color:var(--text);border-color:var(--border)}.settings-primary{font-family:inherit;font-size:17px;font-weight:800;margin-top:16px}.calc-lbl{font-size:12px}.calc-val{font-size:19px}.btn-upload{background:#b70d2b;color:white;border-color:#e31837}.btn-upload:active{background:#960923;color:white}.period-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:14px 0;color:var(--text2)}.period-legend b{font-weight:700}.report-preview{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;color:var(--text);padding:12px;background:var(--bg);border-radius:10px}.report-preview p{margin:0;min-height:1em}.btn-small{font-size:14px}.calc-box:active{background:#34363c}.advanced-tools summary{color:var(--muted)}
+  :root {
+    color-scheme: dark;
+    --bg: #15171b;
+    --card: #202329;
+    --surface: #2a2e35;
+    --input-bg: #171a1f;
+    --modal-bg: var(--card);
+    --border: #505660;
+    --border-soft: #383d45;
+    --text: #f6f5f2;
+    --text2: #d8dbdf;
+    --muted: #b0b6be;
+    --accent: #d51b39;
+    --ring: #ff697940;
+    --today: #e0e4ea;
+    --mtd: #86dcb4;
+    --ytd: #f4c781;
+    --shadow: 0 10px 30px #090a0c24;
+    --content-width: 1140px;
+  }
 
-html, body { touch-action: pan-x pan-y; }
+  html { scroll-padding-top: 90px; }
+  .header {
+    background: #191b20;
+    border-top: 4px solid var(--accent);
+    border-bottom: 1px solid var(--border-soft);
+    padding: 12px max(16px, calc((100% - var(--content-width)) / 2 + 24px));
+    gap: 12px;
+    box-shadow: none;
+  }
+  .logo { width: 44px; height: 44px; border-radius: 12px; box-shadow: none; }
+  .title { font-size: clamp(16px, 2.3vw, 20px); letter-spacing: -.035em; }
+  .sub-title { color: var(--muted); font-size: 13px; }
+  .header-outlet, .btn-small {
+    min-height: 44px; padding: 8px 16px; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  }
+  .main { max-width: 790px; padding: clamp(14px, 3vw, 30px) clamp(12px, 2.5vw, 24px); }
+  .card { margin: 0; padding: clamp(14px, 2.4vw, 26px); border: 1px solid var(--border-soft); border-radius: 18px; }
+  .report-heading { flex-wrap: wrap; gap: 8px 14px; }
+  h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.12; letter-spacing: -.045em; }
+  .main h2 { font-size: 19px; line-height: 1.25; letter-spacing: -.025em; }
+  .sec-title { gap: 12px; margin-bottom: 16px; }
+  .sec-title small { color: var(--muted); font-size: 12px; font-weight: 500; }
+  .report-actions { display: flex; gap: 8px; }
+  .report-context {
+    display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end;
+    justify-content: space-between; margin: 18px 0 22px;
+  }
+  .date-field { flex: 1 1 160px; max-width: 230px; position: relative; }
+  .date-field::after, .report-group summary::after {
+    content: ''; width: 8px; height: 8px; border: solid var(--muted);
+    border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none;
+  }
+  .date-field::after { position: absolute; bottom: 22px; right: 16px; }
+  #date { padding-right: 38px; cursor: pointer; }
+  .period-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 8px 0; }
+  .period-legend > * { display: inline-flex; gap: 6px; align-items: center; color: var(--text2); font-size: 12px; text-decoration: none; }
+  .period-legend > *::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--today); }
+  .period-legend > :nth-child(2)::before { background: var(--mtd); }
+  .period-legend > :nth-child(3)::before { background: var(--ytd); }
+
+  .report-group { margin: 9px 0; background: var(--card); border: 1px solid var(--border-soft); border-radius: 12px; }
+  .report-group[open] { border-color: var(--border); }
+  .report-group summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 48px; padding: 12px 16px; border-radius: 11px;
+    color: var(--text); background: var(--surface); list-style: none; cursor: pointer; font-weight: 650;
+  }
+  .report-group summary::-webkit-details-marker { display: none; }
+  .report-group summary::after { flex: none; margin-right: 2px; transform: rotate(-45deg); }
+  .report-group[open] > summary { border-radius: 11px 11px 0 0; border-bottom: 1px solid var(--border-soft); }
+  .report-group[open] > summary::after { transform: rotate(45deg); }
+  .report-group .grid-2 { padding: 14px; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 12px; }
+  .input-group { min-width: 0; }
+  .input-group label { font-size: 13px; line-height: 1.35; letter-spacing: 0; text-transform: none; color: var(--text2); }
+  input[type=text], input[type=password], .asr-field {
+    min-height: 46px; padding: 11px 12px; border-radius: 9px; font-size: 16px; font-variant-numeric: tabular-nums;
+  }
+  input[type=text]:focus, input[type=password]:focus { background: var(--input-bg); }
+  input[readonly].num { background: #20382e !important; color: var(--mtd) !important; }
+  .grp-band { margin: 6px 0 0; border-radius: 5px; padding: 6px 10px; font-size: 11px; }
+  .grp-band.today { background: #30343b; color: var(--today); border-color: var(--today); }
+  .grp-band.mtd { background: #233b32; color: var(--mtd); border-color: var(--mtd); }
+  .grp-band.ytd { background: #3b3226; color: var(--ytd); border-color: var(--ytd); }
+  .input-group.g-today input[type=text] { border-left-color: var(--today); }
+  .input-group.g-mtd input[type=text] { border-left-color: var(--mtd); }
+  .input-group.g-ytd input[type=text] { border-left-color: var(--ytd); }
+  .grid-3 { grid-template-columns: repeat(auto-fit,minmax(min(100%, 138px),1fr)); gap: 10px; }
+  .calc-box { align-items: flex-start; text-align: left; font-family: inherit; background: var(--surface); border: 1px solid var(--border-soft); }
+  .calc-lbl { color: var(--text2); font-size: 11px; }
+  .calc-val { font-size: 21px; font-variant-numeric: tabular-nums; }
+
+  .report-tools { display: grid; align-content: start; min-width: 0; gap: 14px; margin-top: 14px; }
+  .tool-card h2 { margin-bottom: 16px; }
+  .tool-card .report-group { margin: 0; }
+  .wa-row .btn-whatsapp, .btn-upload { min-height: 46px; padding: 12px; border-radius: 10px; font-size: 15px; box-shadow: none; }
+  .btn-whatsapp { background: #89dfb0; color: #10271b; }
+  .btn-upload { background: var(--surface); color: var(--text); border: 1px dashed #7d8591; }
+  .btn-upload:active, .btn-small:active, .asr-field:active, .confirm-cancel:active { background: #383e46; color: var(--text); }
+  .upload-status { overflow-wrap: anywhere; font-size: 13px; line-height: 1.5; }
+  .report-preview { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; font-size: 14px; }
+  .report-preview p { min-height: 1em; }
+  .settings-dialog, .settings-dialog select, .settings-actions button, .settings-head button,
+  .calendar-header button, .confirm-cancel, .asr-cancel, .advanced-tools #undoBackupImportBtn {
+    background: var(--surface); color: var(--text); border-color: var(--border);
+  }
+  .settings-dialog select, .settings-primary, .calendar-day { font-family: inherit; }
+  .settings-primary { margin-top: 16px; font-weight: 700; font-size: 16px; }
+  .advanced-tools summary, .settings-dialog p { color: var(--muted); }
+  .asr-opt.selected { background: #442830; }
+  .asr-opt.selected .asr-opt-badge, .calendar-day.today:not(.selected) { color: #ff99a7; }
+  .asr-sheet, .calendar-sheet, .confirm-sheet { max-height: 90dvh; overflow-y: auto; }
+  footer a { color: #ff99a7 !important; }
+  :is(button, summary, a, select, input):focus-visible { outline: 3px solid #ff98a6; outline-offset: 2px; }
+  @media (hover: hover) {
+    .btn-upload:hover, .report-group summary:hover, .btn-small:hover { background: #353b43; }
+    .btn-whatsapp:hover { background: #a3ecc4; }
+  }
+  @media (min-width: 920px) {
+    .main {
+      max-width: var(--content-width); display: grid; grid-template-columns: minmax(0,1fr) minmax(250px,29%);
+      align-items: start; gap: 20px;
+    }
+    .pwa-banner { grid-column: 1 / -1; margin: 0; }
+    .report-card { grid-column: 1; }
+    .report-tools { grid-column: 2; margin: 0; }
+  }
+  @media (max-width: 420px) {
+    .main { padding-inline: 10px; }
+    .report-group .grid-2 { padding: 10px; gap: 12px 8px; }
+    .period-legend { gap: 8px; }
+    .report-context { column-gap: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
 </style>
 </head>
 <body>
@@ -566,18 +699,18 @@ html, body { touch-action: pan-x pan-y; }
   </div>
 </div>
 
-<div class="header">
-  <div class="logo">🍕</div>
+<header class="header">
+  <img class="logo" src="./icons/icon-192.png" width="44" height="44" alt="">
   <div style="flex:1">
     <div class="title">Pizza Hut Daily Report</div>
     <div class="sub-title" id="headerOutletText">Matara 02</div>
   </div>
   <button class="header-outlet" type="button" id="selectedOutletLabel"
     onclick="openSettings()" aria-label="Select outlet">Outlet ▾</button>
-</div>
+</header>
 
 <!-- TOAST -->
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <!-- ASR PICKER OVERLAY -->
 <div class="asr-overlay" id="asrOverlay" onclick="closeASR(event)">
@@ -647,13 +780,13 @@ html, body { touch-action: pan-x pan-y; }
 
 <!-- CALENDAR MODAL -->
 <div class="calendar-overlay" id="calendarOverlay" onclick="closeCalendar(event)">
-  <div class="calendar-sheet">
+  <div class="calendar-sheet" role="dialog" aria-modal="true" aria-labelledby="calendarMonthYear">
     <div class="calendar-header">
-      <button onclick="prevMonth()">
+      <button onclick="prevMonth()" aria-label="Previous month">
         <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
       </button>
       <div id="calendarMonthYear"></div>
-      <button onclick="nextMonth()">
+      <button onclick="nextMonth()" aria-label="Next month">
         <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
       </button>
     </div>
@@ -667,7 +800,7 @@ html, body { touch-action: pan-x pan-y; }
   </div>
 </div>
 
-<div class="main">
+<main class="main">
 
 
 
@@ -681,62 +814,62 @@ html, body { touch-action: pan-x pan-y; }
   </div>
 
   <!-- FIELDS CARD -->
-  <div class="card">
-    <div class="sec-title">
-      📋 Report Data
-      <div style="display:flex;gap:8px;">
-        <button class="btn-small btn-restore" onclick="restoreData()" id="restoreBtn" style="display:none;">↩️ Restore</button>
-        <button class="btn-small" onclick="resetData()">🔄 Reset</button>
+  <section class="card report-card" aria-labelledby="report-title">
+    <div class="sec-title report-heading">
+      <h1 id="report-title">Report data</h1>
+      <div class="report-actions">
+        <button class="btn-small btn-restore" onclick="restoreData()" id="restoreBtn" style="display:none;">Restore</button>
+        <button class="btn-small" onclick="resetData()">Reset</button>
       </div>
     </div>
 
-<!-- Date field: full-width, standalone -->
-    <div class="input-group" style="margin-bottom:12px;">
-      <label>Date</label>
-      <input type="text" id="date" readonly 
-        onclick="openCalendar()" 
-        placeholder="-" 
-        style="font-size:15px; cursor:pointer;">
+    <div class="report-context">
+      <div class="input-group date-field">
+        <label for="date">Reporting date</label>
+        <input type="text" id="date" readonly role="button" aria-haspopup="dialog"
+          onclick="openCalendar()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCalendar()}" placeholder="-">
+      </div>
+      <div class="period-legend" aria-label="Reporting periods">
+        <span>Today</span><abbr title="Month to date">MTD</abbr><abbr title="Year to date">YTD</abbr>
+      </div>
     </div>
-<div class="period-legend" style="font-size:70%"><b style="color:#ffffff">● Today</b><b style="color:#83e5a8">● MTD</b><b style="color:#f3c454">● YTD</b></div>
-<details class="report-group" open><summary>💰 Sales Performance</summary><div class="grid-2" id="cat-gamma"></div></details>
-<details class="report-group"><summary>🏆 GES & Win Score</summary><div class="grid-2" id="cat-ges"></div></details>
-<details class="report-group"><summary>🤖 HutBot Performance</summary><div class="grid-2" id="cat-hutbot"></div></details>
-<details class="report-group"><summary>🐉 Dragontail Performance</summary><div class="grid-2" id="cat-dragon"></div></details>
-<details class="report-group"><summary>🌟 5 Star Ratings</summary><div class="grid-2" id="cat-5star"></div></details>
+    <details class="report-group" open><summary>Sales performance</summary><div class="grid-2" id="cat-gamma"></div></details>
+    <details class="report-group"><summary>GES &amp; win score</summary><div class="grid-2" id="cat-ges"></div></details>
+    <details class="report-group"><summary>HutBot performance</summary><div class="grid-2" id="cat-hutbot"></div></details>
+    <details class="report-group"><summary>Dragontail performance</summary><div class="grid-2" id="cat-dragon"></div></details>
+    <details class="report-group"><summary>5-star ratings</summary><div class="grid-2" id="cat-5star"></div></details>
     <hr>
-    <div class="sec-title" style="margin-bottom:16px;">🔢 Auto-Calculated <span style="font-size:10px; color:var(--muted); font-weight:600; letter-spacing:0.5px;">(Tap to Edit)</span></div>
+    <div class="sec-title"><h2>Calculated metrics</h2><small>Tap to edit</small></div>
     <div class="grid-3" id="calcContainer"></div>
-  </div>
+  </section>
 
   <!-- HIDDEN TEXTAREA (JS compat) -->
   <textarea id="msgOutput" style="display:none;"></textarea>
 
   <!-- SEND & UPLOAD CARD -->
-  <div class="card" style="display:flex;flex-direction:column;gap:24px;">
-    
-    <!-- WhatsApp Button Styled Elegantly -->
+  <aside class="report-tools" aria-label="Report tools">
+  <section class="card tool-card" aria-labelledby="share-heading">
+    <h2 id="share-heading">Share report</h2>
     <div class="wa-row">
-      <button class="btn-whatsapp" onclick="sendWA()">💬 Share Daily Report</button>
+      <button class="btn-whatsapp" onclick="sendWA()">Share on WhatsApp</button>
 <details class="report-group" id="previewPanel" ontoggle="if(this.open) calcAndRender()"><summary>Preview report</summary><div id="reportPreview" class="report-preview"></div></details>
     </div>
     
-    <hr style="margin:0;">
+  </section>
 
-
-    
-  </div>
-
-<div class="card">    <!-- CSV Upload Section -->
+  <section class="card tool-card" aria-labelledby="mis-heading">
+    <h2 id="mis-heading">MIS files</h2>
     <div class="input-group">
       <input type="file" id="misCsvFile" accept=".csv,text/csv" multiple style="display:none" onchange="handleMISUpload(event)">
       <button class="btn-upload" onclick="document.getElementById('misCsvFile').click()">
-        <span style="font-size:22px;">📁</span> Select MIS Files
+        Select MIS files
       </button>
-      <div id="misUploadStatus" class="upload-status">No report loaded</div>
-    </div></div>
+      <div id="misUploadStatus" class="upload-status" role="status">No report loaded</div>
+    </div>
+  </section>
+  </aside>
 
-</div><!-- /main -->
+</main>
 
 <footer>
   <p>If you notice any issues or mistakes, please contact me on WhatsApp at <br><a href="https://wa.me/94719698799" style="color:var(--accent);font-weight:700;text-decoration:none;font-size:14px;display:inline-block;margin-top:4px;">071 9698799</a></p>
@@ -1068,9 +1201,9 @@ function toast(msg, type='info', duration=1800) {
   const el = document.getElementById('toast');
   const styles = {
     error:   {bg:'#FEF2F2',color:'#DC2626'},
-    success: {bg:'#F0FDF4',color:'#059669'},
-    warning: {bg:'#FFFBEB',color:'#D97706'},
-    info:    {bg:'#EFF6FF',color:'#9fc5ff'},
+    success: {bg:'#F0FDF4',color:'#176246'},
+    warning: {bg:'#FFFBEB',color:'#854b0c'},
+    info:    {bg:'#EFF6FF',color:'#204a75'},
   };
   const s = styles[type] || styles.info;
   el.style.backgroundColor = s.bg;
@@ -1795,7 +1928,7 @@ function autoFillFromMIS() {
     const status = document.getElementById('misUploadStatus');
     if (status) {
       status.textContent = 'Loaded: ' + (mis.filename || 'matching MIS');
-      status.style.color = '#059669';
+      status.style.color = 'var(--mtd)';
     }
     const daily = monthRecords.find(record => record.day === selected.day);
     const lastDay = new Date(selected.year, selected.month, 0).getDate();
@@ -1879,7 +2012,9 @@ function renderCalendar() {
   }
   
   for (let i = 1; i <= daysInMonth; i++) {
-    const dEl = document.createElement('div');
+    const dEl = document.createElement('button');
+    dEl.type = 'button';
+    dEl.setAttribute('aria-label', i + ' ' + months[month] + ' ' + year);
     dEl.className = 'calendar-day';
     dEl.innerText = i;
     

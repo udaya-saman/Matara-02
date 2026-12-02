@@ -4,8 +4,8 @@
   "description": "Offline-first Pizza Hut daily performance reports with selectable outlets",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f6f7fa",
-  "theme_color": "#c91331",
+  "background_color": "#15171b",
+  "theme_color": "#191b20",
   "orientation": "portrait",
   "icons": [
     {

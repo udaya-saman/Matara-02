@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {test} = require('node:test');
-const {readReports} = require('../scripts/build-scv.js');
+const {readReports} = require('../scripts/build-mis-csv.js');
 
 function exportCSV(outlet, year, month, dayTarget = 125) {
   const dates = Array.from({length:new Date(Date.UTC(year, month, 0)).getUTCDate()},
@@ -18,8 +18,8 @@ function exportCSV(outlet, year, month, dayTarget = 125) {
     'DELIVERY', 'Net Sales - Actual', 'Net Sales - Target', 'MTD Net Sales - Target'].join('\n');
 }
 
-test('SCV replacement discovers files, resolves New Year and leap days, and rejects partial sets', t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scv-'));
+test('MIS CSV replacement discovers files, resolves New Year and leap days, and rejects partial sets', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mis-csv-'));
   t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
   const outlets = ReportStore.OUTLETS;
   const write = (name, csv) => fs.writeFileSync(path.join(dir, name), csv);
@@ -46,5 +46,5 @@ test('SCV replacement discovers files, resolves New Year and leap days, and reje
   write('new 0.CSV', exportCSV(outlets[0], 2028, 2).replace('Net Sales - Target,125', 'Net Sales - Target,'));
   assert.throws(read, /missing a daily or MTD target/);
   fs.unlinkSync(path.join(dir, 'new 0.CSV'));
-  assert.throws(read, /Missing SCV reports/);
+  assert.throws(read, /Missing MIS CSV reports/);
 });
