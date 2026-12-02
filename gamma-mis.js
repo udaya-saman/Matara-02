@@ -48,17 +48,38 @@ function figure(raw) {
   const n=Number(value);
   return Number.isFinite(n)?n:null;
 }
-function reportingYear(fileName,dates) {
+function reportingYear(fileName,dates,weekdayRow,referenceYear) {
   const explicitYears=[...new Set(dates.map(d=>d.year).filter(Boolean))];
   if(explicitYears.length>1)throw new Error('This report contains dates from multiple years.');
-  const match=String(fileName).match(/\b(20\d{2})\b/);
+  const match=String(fileName).match(/(?:^|\D)(20\d{2})(?!\d)/);
   const namedYear=match?Number(match[1]):null;
   if(explicitYears.length&&namedYear&&explicitYears[0]!==namedYear)throw new Error('The file name does not match its reporting year.');
-  const year=explicitYears[0]||namedYear;
+  let year=explicitYears[0]||namedYear;
+  if (Number.isInteger(referenceYear)) {
+    // Yearless monthly exports carry weekday names above the TOTAL SYSTEM dates.
+    // Use the upload year only to bound the search across a New Year rollover.
+    const weekdays=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+    const seen=new Set();
+    const headings=dates.filter(d=>{
+      if(seen.has(d.day))return false; // trailing summary columns can repeat day 1
+      seen.add(d.day);
+      return true;
+    });
+    const weekdayMatches=(d,candidate)=>weekdays[new Date(Date.UTC(candidate,d.month-1,d.day)).getUTCDay()]
+      ===compact(weekdayRow[d.column]).toLowerCase();
+    if(year) {
+      const labelled=headings.filter(d=>weekdays.includes(compact(weekdayRow[d.column]).toLowerCase()));
+      if(!labelled.every(d=>weekdayMatches(d,year)))throw new Error('Reporting year conflicts with weekday headings.');
+    } else {
+      const years=[referenceYear-1,referenceYear,referenceYear+1].filter(candidate=>
+        headings.every(d=>weekdayMatches(d,candidate)));
+      if(years.length===1)year=years[0];
+    }
+  }
   if(!year||year<2000||year>2200)throw new Error('The reporting year could not be identified. Include the year in the file name.');
   return year;
 }
-function readGammaMIS(csv,fileName) {
+function readGammaMIS(csv,fileName,referenceYear) {
   const rows=rowsFromCSV(csv);
   if(rows.length<10)throw new Error('This file does not look like a Gamma MIS report.');
   const locationRow=rows.find(r=>/^LOCATION\s*:/i.test(compact(r[0])));
@@ -88,9 +109,12 @@ function readGammaMIS(csv,fileName) {
     const key=d.month;
     candidates.set(key,(candidates.get(key)||0)+1);
   }
-  const [month,count]=[...candidates.entries()].sort((a,b)=>b[1]-a[1])[0];
+  const ranked=[...candidates.entries()].sort((a,b)=>b[1]-a[1]);
+  const [month,count]=ranked[0];
+  if(ranked[1]?.[1]===count)throw new Error('Ambiguous reporting month.');
   if(count<5)throw new Error('The reporting month could not be confirmed.');
-  const year=reportingYear(fileName,parsedDates.filter(d=>d&&d.month===month));
+  const reportDates=parsedDates.map((date,i)=>date && {...date,column:i+1}).filter(d=>d&&d.month===month);
+  const year=reportingYear(fileName,reportDates,rows[start-1]||[],referenceYear);
   const lastDay=new Date(Date.UTC(year,month,0)).getUTCDate();
   const parsed={};let warnings=[];
   for(let i=0;i<parsedDates.length;i++){

@@ -1244,23 +1244,13 @@ function getMatchingMISForDate(dateValue) {
   if (!selected) return null;
   const expectedPeriod = selected.year + '-' + String(selected.month).padStart(2, '0');
   let mis = ReportStore.getMIS(selectedOutlet, expectedPeriod);
-  const defaults = window.PH_MIS_DEFAULTS;
-  const verified = defaults && defaults.period === expectedPeriod &&
-    defaults.outlets && defaults.outlets[selectedOutlet];
-  const belongsToOutlet = candidate => candidate && candidate.data &&
-    typeof candidate.data === 'object' && !Array.isArray(candidate.data) &&
-    candidate.sourceOutlet === selectedOutlet && candidate.period === expectedPeriod;
-  // Exact, verified CSV-derived targets override potentially corrupted old MIS
-  // entries. A subsequent explicit CSV import may replace the bundled defaults.
-  if (verified && !mis?.userApprovedReplacement) {
-    const data = {};
-    defaults.outlets[selectedOutlet].forEach((pair, index) => {
-      data[String(index + 1)] = {day:pair[0], mtd:pair[1],
-        dateDay:index+1, dateMonth:selected.month, dateYear:selected.year};
-    });
-    mis = {filename:selectedOutlet + ' November MIS (verified)', period:expectedPeriod,
-      sourceOutlet:selectedOutlet, verifiedOutlet:true, data};
-  } else if (!belongsToOutlet(mis)) {
+  const bundled = globalThis.PH_SCV_REPORTS?.[selectedOutlet];
+  if (bundled?.period === expectedPeriod &&
+      !(mis?.userApprovedReplacement && mis.scvRevision === bundled.revision &&
+        mis.sourceOutlet === selectedOutlet && mis.period === expectedPeriod)) {
+    mis = bundled;
+  }
+  if (!mis?.data || mis.sourceOutlet !== selectedOutlet || mis.period !== expectedPeriod) {
     return null;
   }
   const records = Object.entries(mis.data)
@@ -1679,7 +1669,6 @@ function parseMISFile(text, file) {
           dates.push({date, index:i});
         }
       }
-      const reportYear = new Date().getFullYear();
       const counts = Object.create(null);
       dates.forEach(item => {
         counts[item.date.month] = (counts[item.date.month] || 0) + 1;
@@ -1689,6 +1678,12 @@ function parseMISFile(text, file) {
         throw new Error('Reporting month not found');
       }
       const reportMonth = Number(ranked[0][0]);
+      const years = new Set(dates.filter(item => item.date.month === reportMonth)
+        .map(item => item.date.year).filter(Boolean));
+      const namedYear = file.name.match(/(?:^|\D)(20\d{2})(?!\d)/);
+      if (namedYear) years.add(Number(namedYear[1]));
+      if (years.size > 1) throw new Error('Conflicting reporting years');
+      const reportYear = years.values().next().value || new Date().getFullYear();
       const parsedData = {};
       const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       for (const item of dates) {
@@ -1731,7 +1726,11 @@ async function handleMISUpload(event) {
     const unique = new Map();
     for (const item of parsed) unique.set(item.outlet + '/' + item.value.period, item);
     const updates = Array.from(unique.values());
-    const replacements = updates.filter(item => ReportStore.getMIS(item.outlet, item.value.period));
+    for (const item of updates) {
+      const bundled = globalThis.PH_SCV_REPORTS?.[item.outlet];
+      if (bundled?.period === item.value.period) item.value.scvRevision = bundled.revision;
+    }
+    const replacements = updates.filter(item => item.value.scvRevision || ReportStore.getMIS(item.outlet, item.value.period));
     if (replacements.length && !window.confirm('Replace saved MIS for ' +
         replacements.map(item => item.outlet + ' (' + item.value.period + ')').join(', ') +
         '? Existing daily reports will be preserved.')) {
@@ -1750,7 +1749,8 @@ async function handleMISUpload(event) {
     }
     if (status) {
       const month = updates[0]?.value.period || (new Date().getFullYear() + '-??');
-      const savedOutlets = ReportStore.OUTLETS.filter(outlet => ReportStore.getMIS(outlet, month));
+      const savedOutlets = ReportStore.OUTLETS.filter(outlet =>
+        globalThis.PH_SCV_REPORTS?.[outlet]?.period === month || ReportStore.getMIS(outlet, month));
       const missing = ReportStore.OUTLETS.filter(outlet => !savedOutlets.includes(outlet));
       status.textContent = 'Saved for ' + month + ': ' + (savedOutlets.join(', ') || 'none') +
         (missing.length ? '. Missing: ' + missing.join(', ') + '. Select those CSV files to import.' : '. All six outlets ready.') +

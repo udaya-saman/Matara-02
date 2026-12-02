@@ -10,10 +10,10 @@ const helperEnd=script.indexOf('function getMatchingMISForDate(',helperStart);
 assert.ok(helperStart>=0&&helperEnd>helperStart);
 const source=script.slice(helperStart,helperEnd)+script.slice(start,end);
 const expected=[
-  {month:'Apr',days:30,target:5537226,file:'4 Gamma MIS Report - April 2026.csv',other:['1-May','1-Jun']},
-  {month:'May',days:31,target:4979780,file:'5 Gamma MIS Report - May 2026.csv',other:['1-Jun']},
-  {month:'Jun',days:30,target:4620516,file:'6 Gamma MIS Report - June 2026.csv',other:['1-Jul','1-Jun']},
-  {month:'Jul',days:31,target:4417789,file:'7 Gamma MIS Report - July 2026.csv',other:['1-Jun']}
+  {month:'Apr',days:30,target:30000,file:'Sample April 2026.csv',other:['1-May','1-Jun']},
+  {month:'May',days:31,target:31000,file:'Sample May 2026.csv',other:['1-Jun']},
+  {month:'Jun',days:30,target:30000,file:'Sample June 2026.csv',other:['1-Jul','1-Jun']},
+  {month:'Jul',days:31,target:31000,file:'Sample July 2026.csv',other:['1-Jun']}
 ];
 const stored={};let currentOutlet='Akuressa',count=0;
 const context={
@@ -22,14 +22,10 @@ const context={
   reportSkipMIS:false,
   toast:(msg,type)=>{if(type==='error')throw Error(msg);},
   document:{getElementById:id=>id==='date'?{value:'2026.11.15'}:{innerText:'',style:{},value:''}},
-  ReportStore:{OUTLETS:['Akuressa','Embilipitiya','Monaragala','Matara','Matara 02','Tangalle'],setMIS:(outlet,mis)=>{stored[mis.period]=mis;assert.equal(outlet,'Akuressa');count++;}},
+  ReportStore:{OUTLETS:['Akuressa','Embilipitiya','Monaragala','Matara','Matara 02','Tangalle'],getMIS:()=>null,setMIS:(outlet,mis)=>{stored[mis.period]=mis;assert.equal(outlet,'Akuressa');count++;}},
   autoFillFromMIS:()=>{},saveToStorage:()=>true,
   clearMISAutoFilledTargets:()=>{throw Error('Should not discard saved data')}
 };
-class FileReader {
-  readAsText(file){this.onload({target:{result:file.contents}});}
-}
-context.FileReader=FileReader;
 vm.createContext(context);
 vm.runInContext(source,context);
 function buildCSV(f){
@@ -42,9 +38,10 @@ function buildCSV(f){
   ['MTD NET SALES - TARGET',...mtd].join(','),
   'DELIVERY',''].join('\r\n');
 }
+require('node:test')('import Gamma MIS reports and ignore trailing date columns', async () => {
 for(const f of expected){
- const input={target:{files:[{name:f.file,contents:buildCSV(f)}],value:'x'}};
- vm.runInContext('handleMISUpload',context)(input);
+ const input={target:{files:[{name:f.file,text:async()=>buildCSV(f)}],value:'x'}};
+ await vm.runInContext('handleMISUpload',context)(input);
  const key='2026-'+String(expected.indexOf(f)+4).padStart(2,'0');
  const m=stored[key];
  assert.ok(m,'Stored month '+key);
@@ -63,4 +60,5 @@ assert.match(html,/id="outletSelect"/);
 assert.doesNotMatch(html,/class="mis-panel"/);
 assert.doesNotMatch(html,/DAILY OPERATIONS/);
 assert.match(script,/window\.open\('https:\/\/wa\.me\/\?text='/);
+});
 console.log('PASS: original MIS upload for April, May, June, July; duplicate date safety; simple UI; outlet selector; WhatsApp');

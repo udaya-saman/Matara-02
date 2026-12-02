@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const html=fs.readFileSync('index.html','utf8');
+const html=fs.readFileSync('index.html','utf8').replace(/\r\n/g,'\n');
 const src=html.split('<script>').at(-1).split('</script>')[0];
 function take(from,to) {
   const i=src.indexOf(from),j=src.indexOf(to,i+from.length);
@@ -11,7 +11,7 @@ function take(from,to) {
 }
 const pure=take('function parseMISDateHeader(', 'function clearMISAutoFilledTargets(')
   + take('function normaliseMISRecord(', 'function autoFillFromMIS(')
-  + take('function parseMISNumber(', 'function handleMISUpload(')
+  + take('function parseMISNumber(', 'async function handleMISUpload(')
   + take('function getMatchingMISForDate(', 'function getTomorrowTarget(');
 const funcs=vm.runInNewContext(pure+
   ';({parseMISDateHeader,parseAppDate,parseMISNumber,normaliseMISRecord})');
@@ -30,7 +30,7 @@ let selectedOutlet='Matara 02',reportSkipMIS=false,saved=0,recalcs=0;
 let data={'2026-02-14':{dateDay:14,dateMonth:2,dateYear:2026,day:100,mtd:1200},
   '2026-02-28':{dateDay:28,dateMonth:2,dateYear:2026,day:200,mtd:2800},
   '2025-02-14':{dateDay:14,dateMonth:2,dateYear:2025,day:900,mtd:9000}};
-let ReportStore={getMIS:()=>({filename:'gamma.csv',data})};
+let ReportStore={getMIS:()=>({filename:'gamma.csv',sourceOutlet:selectedOutlet,period:'2026-02',data})};
 const code=pure + take('function autoFillFromMIS(', '// ==========================================\n// CALENDAR PICKER');
 const context={document,selectedOutlet,reportSkipMIS,ReportStore,calcAndRender:()=>recalcs++,
   autoSave:()=>saved++,clearMISAutoFilledTargets:()=>{

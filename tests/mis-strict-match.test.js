@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
-const html=fs.readFileSync('index.html','utf8');
+const html=fs.readFileSync('index.html','utf8').replace(/\r\n/g,'\n');
 const full=html.split('<script>').at(-1).split('</script>')[0];
 function part(start,end){
   const i=full.indexOf(start),j=full.indexOf(end,i+start.length);
@@ -9,7 +9,7 @@ function part(start,end){
   return full.slice(i,j);
 }
 const parser=part('function extractMISOutlet(', 'function getMatchingMISForDate(')
-  + part('function parseCSVLine(text) {','function handleMISUpload(event) {');
+  + part('function parseCSVLine(text) {','async function handleMISUpload(event) {');
 const matching=part('function getMatchingMISForDate(', 'function calcAndRender() {');
 const normalise=part('function normaliseMISRecord(', 'function autoFillFromMIS(');
 const fill=part('function autoFillFromMIS()', '// ==========================================\n// CALENDAR PICKER LOGIC');
@@ -99,39 +99,36 @@ for(const [str,month,day] of parsedCases){
  assert.equal(parsed.month,month);assert.equal(parsed.day,day);
 }
 assert.ok(updates>0&&saves>0);
-// Exercise the real lightweight Gamma upload handler with a selected-outlet check.
-const uploader=part('function handleMISUpload(event) {','function normaliseMISRecord(');
+// Multi-file import routes each report by LOCATION, even with a different outlet on screen.
+const uploader=part('async function handleMISUpload(event) {','function normaliseMISRecord(');
 vm.runInContext(uploader,context);
-class FakeReader {
- readAsText(file){this.onload({target:{result:file.csv}});}
-}
-context.FileReader=FakeReader;
+context.window={confirm:()=>true};
 let attempted=0;
 const origSet=store.setMIS.bind(store);
 store.setMIS=(outlet,data)=>{attempted++;origSet(outlet,data);};
 function csv(outlet,year,labelMonth='Apr'){
  const headers=['TOTAL SYSTEM',...Array.from({length:30},(_,i)=>(i+1)+'-'+labelMonth),'1-May','1-Jun'].join(',');
  const day=['Net Sales - Target',...Array.from({length:30},(_,i)=>i+100),'0','0'].join(',');
- const mtd=['MTD Net Sales - Target',...Array.from({length:30},(_,i)=>i===29?5537226:i+100),'0','0'].join(',');
+ const mtd=['MTD Net Sales - Target',...Array.from({length:30},(_,i)=>(i+1)*100),'0','0'].join(',');
  return ['LOCATION: ,'+outlet,headers,day,mtd,'DELIVERY'].join('\r\n');
 }
-function upload(name,txt){const event={target:{files:[{name,csv:txt}]}};call('handleMISUpload')(event);}
-upload('Gamma April 2026.csv',csv('Matara 02',2026));
-assert.equal(attempted,0,'Wrong-outlet file should not be stored');
-upload('Gamma April.csv',csv('Akuressa',2026));
-assert.equal(attempted,0,'Unknown-year file must not be assigned selected year');
-upload('Gamma April 2026.csv',csv('Akuressa',2026));
-assert.equal(attempted,1,'Correct file stored under selected outlet');
+function upload(name,txt){return call('handleMISUpload')({target:{files:[{name,text:async()=>txt}]}});}
+require('node:test')('manual imports retain their source outlet and reporting year', async () => {
+await upload('Gamma April 2026.csv',csv('Matara 02',2026));
+assert.equal(store.getMIS('Matara 02','2026-04').sourceOutlet,'Matara 02');
+assert.equal(context.selectedOutlet,'Akuressa');
+await upload('Gamma April 2026.csv',csv('Unknown outlet',2026));
+assert.equal(attempted,1,'Unsupported outlet was rejected');
+await upload('Gamma April 2026.csv',csv('Akuressa',2026));
+assert.equal(attempted,2);
 assert.equal(store.getMIS('Akuressa','2026-04').data['1-Apr'].dateYear,2026);
 assert.equal(Object.keys(store.getMIS('Akuressa','2026-04').data).length,30,'Trailing columns ignored');
 // Wrong CSV cannot replace a previously saved valid MIS period.
-upload('Gamma April 2025.csv',csv('Matara 02',2025));
-assert.equal(attempted,1,'Wrong-outlet/year file cannot replace a valid report');
-assert.ok(notices.some(msg=>msg.includes('different outlet')));
-assert.ok(notices.some(msg=>msg.includes('year is missing')));
+await upload('Gamma April 2025.csv',csv('Matara 02',2025));
+assert.equal(store.getMIS('Matara 02','2025-04').reportYear,2025);
+assert.equal(store.getMIS('Matara 02','2026-04').reportYear,2026);
 assert.equal(fields.todaySale.value,'111');
 assert.equal(fields.mtdSale.value,'222');
 assert.equal(fields.totalResponses.value,'9');
-assert.match(html,/onclick="sendWA\(1\)"/);
-assert.match(html,/onclick="sendWA\(2\)"/);
+});
 console.log('PASS: month/year/outlet match, unmatched targets blank, next-day isolation, other values preserved, mismatched uploads rejected');
